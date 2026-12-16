@@ -11,6 +11,10 @@
       forAllSystems = nixpkgs.lib.genAttrs supportedSystems;
       version = "0.1.0";
 
+      # Branch `fast` of bkc39/resyntax: upstream, faster, with --jobs, --cache and --make.
+      resyntaxRev = "f6f1c61a90ca472bc95f2ffedf4d8a1f5477f951";
+      resyntaxSource = "https://github.com/bkc39/resyntax.git#${resyntaxRev}";
+
       # Native libraries to stage alongside libscsdir/libscsindir.  SCS is built
       # with LAPACK, so the BLAS/LAPACK/gfortran closure travels with it; libgomp
       # (OpenMP) is pulled in on Linux.  These get $ORIGIN rpaths in build-so.sh
@@ -181,7 +185,7 @@
               cp -f ${scs}/lib/libscsindir.* ./scs/native-libs/ 2>/dev/null || true
 
               _rkt_ver=$(racket --version 2>&1 | grep -oE 'v[0-9]+\.[0-9]+' | tr -d 'v' | tr '.' '-')
-              deps_stamp="$PLTUSERHOME/.deps-installed-''${_rkt_ver}"
+              deps_stamp="$PLTUSERHOME/.deps-installed-''${_rkt_ver}-${resyntaxRev}"
               if [ ! -f "$deps_stamp" ]; then
                 echo "Installing Racket package (link mode, Racket ''${_rkt_ver})..."
                 mkdir -p "$PLTUSERHOME"
@@ -190,9 +194,10 @@
                 raco setup --no-docs --pkgs scs
                 echo "Installing Racket linters (Resyntax + racket-review)..."
                 raco pkg install --batch --auto --scope user --skip-installed \
-                  resyntax review
-                touch "$deps_stamp"
-                echo "Done. Lint: resyntax analyze --directory scs  |  raco review <files>"
+                  "${resyntaxSource}" review
+                raco pkg update --batch --auto --scope user "${resyntaxSource}" \
+                  && touch "$deps_stamp"
+                echo "Done. Lint: resyntax analyze --make --jobs 6 --directory scs  |  raco review <files>"
               fi
               # Expose user-scope Racket launchers (e.g. `resyntax`) on PATH.
               export PATH="$(racket -e '(require setup/dirs)(display (path->string (find-user-console-bin-dir)))'):$PATH"

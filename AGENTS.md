@@ -34,7 +34,7 @@ raco test scs/                                  # package + example companions (
 racket scs/examples/test/01-linear-program.rkt  # run one example's main
 
 # Linters (provisioned into the user scope on first shell entry):
-resyntax analyze --directory scs       # report refactoring suggestions
+resyntax analyze --make --jobs 6 --directory scs  # report refactoring suggestions
 resyntax fix --directory scs           # apply them in place
 raco review scs/**/*.rkt               # surface-level lint
 ```
