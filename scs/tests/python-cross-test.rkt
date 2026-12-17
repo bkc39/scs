@@ -56,11 +56,11 @@
      (list "06-power-cone"              x-list)
      (list "07-indirect-solver"         x-list)
      (list "08-warm-start-update"
-           (lambda (rows) (append* (map (lambda (s) (vector->list (cadr s))) rows))))
+           (lambda (rows) (append-map (lambda (s) (vector->list (cadr s))) rows)))
      (list "09-lasso"
-           (lambda (rows) (append* (map (lambda (row) (vector->list (caddr row))) rows))))
+           (lambda (rows) (append-map (lambda (row) (vector->list (caddr row))) rows)))
      (list "10-elastic-net"
-           (lambda (ws) (append* (map vector->list ws))))
+           (lambda (ws) (append-map vector->list ws)))
      (list "11-max-entropy"             x-list)
      (list "12-support-vector-machine"
            (lambda (wb) (append (vector->list (car wb)) (list (cadr wb)))))
